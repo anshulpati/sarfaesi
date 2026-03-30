@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SARFAESI Management — Deep Delinquency</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0f14;
+  --surface: #13161d;
+  --surface2: #1a1e27;
+  --border: #2a2f3d;
+  --border2: #353b4d;
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #5a6070;
+  --accent: #4f7eff;
+  --accent-dim: rgba(79,126,255,0.12);
+  --accent-glow: rgba(79,126,255,0.25);
+  --green: #2ec68a;
+  --green-dim: rgba(46,198,138,0.12);
+  --amber: #f5a524;
+  --amber-dim: rgba(245,165,36,0.12);
+  --red: #f04f5f;
+  --red-dim: rgba(240,79,95,0.12);
+  --purple: #9b6dff;
+  --purple-dim: rgba(155,109,255,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+/* TOPBAR */
+.topbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 12px; background: rgba(13,15,20,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 28px; height: 56px; }
+.topbar-logo { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.topbar-logo span { color: var(--accent); }
+.topbar-sep { width: 1px; height: 20px; background: var(--border); }
+.topbar-title { font-size: 14px; font-weight: 500; }
+.topbar-right { margin-left: auto; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-dim); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+/* LAYOUT */
+.page { padding: 28px; max-width: 1320px; margin: 0 auto; }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 22px; font-weight: 600; }
+.page-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.18s; white-space: nowrap; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6690ff; box-shadow: 0 0 20px var(--accent-glow); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid transparent; padding: 7px 12px; }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-sm { padding: 7px 16px; font-size: 12px; }
+
+/* BADGE */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge-blue { background: var(--accent-dim); color: var(--accent); }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); }
+.badge-grey { background: rgba(139,144,160,0.12); color: var(--text2); }
+
+/* TABLE */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table-toolbar { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.table-search { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 14px; }
+.table-search input { background: none; border: none; outline: none; color: var(--text); font-family: var(--font); font-size: 13px; flex: 1; }
+.table-search input::placeholder { color: var(--text3); }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 12px 20px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.14s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 14px 20px; font-size: 13px; }
+.td-mono { font-family: var(--mono); font-size: 12px; color: var(--text2); }
+.td-muted { color: var(--text2); }
+
+/* MODAL — only for Add Loan & View Case */
+.overlay { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+.overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 28px; width: 560px; max-width: 95vw; box-shadow: var(--shadow); animation: slideUp 0.22s ease; }
+@keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 20px; line-height: 1; transition: color 0.14s; }
+.modal-close:hover { color: var(--text); }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+/* FORMS */
+.form-grid { display: grid; gap: 16px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: 0.05em; text-transform: uppercase; }
+.req { color: var(--red); margin-left: 2px; }
+.form-control { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 9px 13px; color: var(--text); font-family: var(--font); font-size: 13px; outline: none; transition: border-color 0.16s, box-shadow 0.16s; width: 100%; }
+.form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.form-control::placeholder { color: var(--text3); }
+select.form-control { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a6070' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+textarea.form-control { resize: vertical; min-height: 78px; }
+.full-span { grid-column: 1 / -1; }
+
+/* CHECK PILLS */
+.check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 20px; border: 1px solid var(--border2); cursor: pointer; transition: all 0.15s; font-size: 12px; font-weight: 500; color: var(--text2); }
+.check-pill:has(input:checked) { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.check-pill input { display: none; }
+
+/* UPLOAD */
+.upload-field { border: 1.5px dashed var(--border2); border-radius: var(--radius-sm); padding: 14px; text-align: center; cursor: pointer; transition: border-color 0.16s, background 0.16s; position: relative; }
+.upload-field:hover { border-color: var(--accent); background: var(--accent-dim); }
+.upload-field input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-label { font-size: 12px; color: var(--text3); pointer-events: none; }
+.upload-label strong { color: var(--accent); }
+.upload-name { font-size: 11px; color: var(--green); margin-top: 4px; font-family: var(--mono); min-height: 16px; }
+
+/* CASE PAGE */
+.case-page { display: none; }
+.case-page.open { display: block; }
+
+/* PROFILE HEADER */
+.profile-header { position: sticky; top: 56px; z-index: 90; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.profile-left { display: flex; align-items: center; gap: 14px; }
+.profile-avatar { width: 46px; height: 46px; border-radius: 10px; background: var(--accent-dim); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.profile-name { font-size: 16px; font-weight: 600; }
+.profile-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.profile-meta span { font-size: 12px; color: var(--text2); }
+.profile-meta .dot { color: var(--border2); }
+.profile-stats { display: flex; }
+.stat-item { padding: 0 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+.stat-item:last-child { border-right: none; }
+.stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-value { font-size: 14px; font-weight: 600; font-family: var(--mono); }
+.stat-value.red { color: var(--red); }
+.stat-value.amber { color: var(--amber); }
+.profile-actions { display: flex; align-items: center; gap: 10px; }
+
+/* TABS */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+.tab-btn { padding: 12px 24px; font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--text2); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.16s; margin-bottom: -1px; }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* TWO-COLUMN CASE LAYOUT */
+.case-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+/* SECTION CARD */
+.section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.section-card.full { grid-column: 1 / -1; }
+.section-head { display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--border); }
+.section-icon { width: 26px; height: 26px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.icon-blue { background: var(--accent-dim); }
+.icon-green { background: var(--green-dim); }
+.icon-amber { background: var(--amber-dim); }
+.icon-purple { background: var(--purple-dim); }
+.section-title { font-size: 13px; font-weight: 600; flex: 1; }
+
+/* INLINE FORM */
+.section-form { padding: 18px 20px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.013); }
+.save-row { display: flex; justify-content: flex-end; margin-top: 16px; }
+.warn-hint { font-size: 11px; color: var(--amber); padding: 8px 20px; border-bottom: 1px solid var(--border); background: rgba(245,165,36,0.05); display: flex; align-items: center; gap: 6px; }
+
+/* LOG ENTRIES */
+.log-list { display: flex; flex-direction: column; }
+.log-entry { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.log-entry:last-child { border-bottom: none; }
+.log-main { flex: 1; min-width: 0; }
+.log-title { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-meta { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 2px; }
+.log-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+/* EMPTY */
+.empty-state { padding: 28px 20px; text-align: center; }
+.empty-icon { font-size: 26px; opacity: 0.3; margin-bottom: 8px; }
+.empty-title { font-size: 12px; color: var(--text3); }
+
+/* BACK */
+.back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--text2); font-size: 13px; cursor: pointer; margin-bottom: 20px; background: none; border: none; font-family: var(--font); transition: color 0.14s; }
+.back-btn:hover { color: var(--accent); }
+
+/* VIEW CASE */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.info-item { display: flex; flex-direction: column; gap: 3px; }
+.info-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.info-value { font-size: 13px; font-weight: 500; }
+
+/* TOAST */
+.toast-wrap { position: fixed; bottom: 28px; right: 28px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.toast { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 13px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); animation: toastIn 0.2s ease; min-width: 240px; }
+@keyframes toastIn { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+.toast-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.toast-green .toast-dot { background: var(--green); }
+.toast-blue .toast-dot { background: var(--accent); }
+
+.text-red { color: var(--red); }
+.text-mono { font-family: var(--mono); }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-logo">Deep <span>Delinquency</span></div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-title">SARFAESI Management</div>
+  <div class="topbar-right"><div class="avatar">RM</div></div>
+</nav>
+
+<!-- ══════════════ LANDING PAGE ══════════════ -->
+<div class="page" id="landingPage">
+  <div class="page-header">
+    <div>
+      <div class="page-title">SARFAESI Loans</div>
+      <div class="page-subtitle">All SARFAESI proceedings under management</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addModal')">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Add Loan
+    </button>
+  </div>
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <div class="table-search">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="5" stroke="#5a6070" stroke-width="1.5"/><path d="M10 10l3 3" stroke="#5a6070" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Search by borrower name or loan ID…" id="searchInput" oninput="filterTable()"/>
+      </div>
+    </div>
+    <table><thead><tr><th>Borrower Name</th><th>Loan ID</th><th>Total Outstanding</th><th>Status</th><th>Last Updated On</th></tr></thead>
+    <tbody id="loanTableBody"></tbody></table>
+  </div>
+</div>
+
+<!-- ══════════════ CASE DETAIL PAGE ══════════════ -->
+<div class="page case-page" id="casePage">
+  <button class="back-btn" onclick="goBack()">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to Loans
+  </button>
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <div class="profile-left">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <div>
+        <div class="profile-name" id="profileName">—</div>
+        <div class="profile-meta">
+          <span id="profileAge">—</span><span class="dot">·</span>
+          <span id="profileGender">—</span><span class="dot">·</span>
+          <span class="text-mono" id="profileLoanId">—</span><span class="dot">·</span>
+          <span id="profileBadge"></span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-item"><div class="stat-label">Outstanding</div><div class="stat-value" id="ps-outstanding">—</div></div>
+      <div class="stat-item"><div class="stat-label">DPD</div><div class="stat-value red" id="ps-dpd">—</div></div>
+      <div class="stat-item"><div class="stat-label">EMIs Overdue</div><div class="stat-value amber" id="ps-emis">—</div></div>
+      <div class="stat-item"><div class="stat-label">Collateral Value</div><div class="stat-value" id="ps-collateral">—</div></div>
+    </div>
+    <div class="profile-actions">
+      <select class="form-control" id="profileStatusSelect" onchange="changeStatus(this.value)" style="width:190px;">
+        <option value="Initiated">Initiated</option>
+        <option value="Demand Sent">Demand Sent</option>
+        <option value="Possession Completed">Possession Completed</option>
+        <option value="Auctioned">Auctioned</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="openViewCase()">View Case Details</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)" id="tab0">Demand Management</button>
+    <button class="tab-btn" onclick="switchTab(1)" id="tab1">Possession Management</button>
+    <button class="tab-btn" onclick="switchTab(2)" id="tab2">Sales Management</button>
+  </div>
+
+  <!-- ══ TAB 1: DEMAND ══ -->
+  <div class="tab-content active" id="tabContent0">
+    <div class="case-layout">
+
+      <!-- Send Demand Notice -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-blue">📨</div><div class="section-title">Send Demand Notice</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Notice Sent By <span class="req">*</span></label>
+              <div class="check-group">
+                <label class="check-pill"><input type="checkbox" name="dn-ch" value="Email"/>Email</label>
+                <label class="check-pill"><input type="checkbox" name="dn-ch" value="SMS"/>SMS</label>
+                <label class="check-pill"><input type="checkbox" name="dn-ch" value="WhatsApp"/>WhatsApp</label>
+                <label class="check-pill"><input type="checkbox" name="dn-ch" value="Post"/>Post</label>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Demand Amount (₹) <span class="req">*</span></label>
+                <input class="form-control" id="dn-amount" type="number" placeholder="e.g. 2500000"/>
+              </div>
+              <div class="form-group">
+                <label>Timestamp</label>
+                <input class="form-control" id="dn-ts" type="datetime-local"/>
+              </div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveDemandNotice()">Send Notice</button></div>
+        </div>
+        <div id="demandNoticeList"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No notices sent yet</div></div></div>
+      </div>
+
+      <!-- Borrower Objection -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-amber">⚖️</div><div class="section-title">Borrower Objection Handling</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Borrower's Objection <span class="req">*</span></label>
+              <textarea class="form-control" id="obj-text" placeholder="Describe the objection raised…"></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Date of Objection <span class="req">*</span></label>
+                <input class="form-control" id="obj-date" type="date"/>
+              </div>
+              <div class="form-group">
+                <label>Objection Outcome <span class="req">*</span></label>
+                <select class="form-control" id="obj-outcome" onchange="toggleObjReason()">
+                  <option value="">Select</option>
+                  <option>Accept</option>
+                  <option>Reject</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" id="obj-reason-group" style="display:none;">
+              <label>Reason for Rejection <span class="req">*</span></label>
+              <textarea class="form-control" id="obj-reason" style="min-height:60px;" placeholder="Mandatory when rejecting…"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Upload Document</label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="obj-file" onchange="showFname('obj-file','obj-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="obj-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveObjection()">Save Objection</button></div>
+        </div>
+        <div id="objectionList"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No objections recorded</div></div></div>
+      </div>
+
+      <!-- Communication Tracking — full width -->
+      <div class="section-card full">
+        <div class="section-head"><div class="section-icon icon-green">💬</div><div class="section-title">Communication Tracking</div></div>
+        <div class="section-form">
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label>Date of Action <span class="req">*</span></label>
+              <input class="form-control" id="comm-date" type="date"/>
+            </div>
+            <div class="form-group">
+              <label>Reason Conveyed to Borrower <span class="req">*</span></label>
+              <input class="form-control" id="comm-reason" placeholder="Summary of communication…"/>
+            </div>
+            <div class="form-group">
+              <label>Date of Conveying <span class="req">*</span></label>
+              <input class="form-control" id="comm-convey-date" type="date"/>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveComm()">Log Communication</button></div>
+        </div>
+        <div id="commList"><div class="empty-state"><div class="empty-icon">📡</div><div class="empty-title">No communications logged</div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TAB 2: POSSESSION ══ -->
+  <div class="tab-content" id="tabContent1">
+    <div class="case-layout">
+
+      <!-- Possession Notice -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-blue">📬</div><div class="section-title">Send Possession Notice</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Notice Sent By <span class="req">*</span></label>
+              <div class="check-group">
+                <label class="check-pill"><input type="checkbox" name="pn-ch" value="Email"/>Email</label>
+                <label class="check-pill"><input type="checkbox" name="pn-ch" value="SMS"/>SMS</label>
+                <label class="check-pill"><input type="checkbox" name="pn-ch" value="WhatsApp"/>WhatsApp</label>
+                <label class="check-pill"><input type="checkbox" name="pn-ch" value="Post"/>Post</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Timestamp</label>
+              <input class="form-control" id="pn-ts" type="datetime-local"/>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="savePossNotice()">Send Notice</button></div>
+        </div>
+        <div id="possNoticeList"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No possession notices sent</div></div></div>
+      </div>
+
+      <!-- Possession Details -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-amber">🏛️</div><div class="section-title">Possession Details</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Possession Notice Date <span class="req">*</span></label>
+                <input class="form-control" id="pd-notice-date" type="date"/>
+              </div>
+              <div class="form-group">
+                <label>Possession Date <span class="req">*</span></label>
+                <input class="form-control" id="pd-date" type="date"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Panchanama Details</label>
+              <textarea class="form-control" id="pd-panch" placeholder="Enter panchanama details…"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Upload Panchanama Document</label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="pd-file" onchange="showFname('pd-file','pd-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="pd-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="savePossDetails()">Save Details</button></div>
+        </div>
+        <div id="possDetailList"><div class="empty-state"><div class="empty-icon">🗂️</div><div class="empty-title">No possession details</div></div></div>
+      </div>
+
+      <!-- Publication Details -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-green">📰</div><div class="section-title">Publication Details</div></div>
+        <div class="warn-hint">⚠ Publication required within 7 days of the date of possession.</div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Publication Date <span class="req">*</span></label>
+                <input class="form-control" id="pub-date" type="date"/>
+              </div>
+              <div class="form-group">
+                <label>Date of Publication after Possession <span class="req">*</span></label>
+                <input class="form-control" id="pub-post-date" type="date"/>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Newspaper <span class="req">*</span></label>
+                <input class="form-control" id="pub-paper" placeholder="e.g. Times of India"/>
+              </div>
+              <div class="form-group">
+                <label>Language <span class="req">*</span></label>
+                <input class="form-control" id="pub-lang" placeholder="e.g. English"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Upload Newspaper Copy</label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="pub-file" onchange="showFname('pub-file','pub-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="pub-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="savePublication()">Save Publication</button></div>
+        </div>
+        <div id="publicationList"><div class="empty-state"><div class="empty-icon">🗞️</div><div class="empty-title">No publication details</div></div></div>
+      </div>
+
+      <!-- Property Affixation -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-purple">📎</div><div class="section-title">Property Affixation</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Upload Affixation Proof <span class="req">*</span></label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="affix-file" onchange="showFname('affix-file','affix-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="affix-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveAffix()">Save Proof</button></div>
+        </div>
+        <div id="affixList"><div class="empty-state"><div class="empty-icon">🔖</div><div class="empty-title">No affixation proof uploaded</div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TAB 3: SALES ══ -->
+  <div class="tab-content" id="tabContent2">
+    <div class="case-layout">
+
+      <!-- Revaluation -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-amber">📊</div><div class="section-title">Revaluation</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Revaluation By <span class="req">*</span></label>
+                <input class="form-control" id="rv-by" placeholder="Valuer / agency name"/>
+              </div>
+              <div class="form-group">
+                <label>Revaluation Date <span class="req">*</span></label>
+                <input class="form-control" id="rv-date" type="date"/>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Valuation Amount (₹) <span class="req">*</span></label>
+                <input class="form-control" id="rv-amount" type="number" placeholder="e.g. 2800000"/>
+              </div>
+              <div class="form-group">
+                <label>Depreciation / Appreciation</label>
+                <input class="form-control" id="rv-dep" placeholder="e.g. -5% or +3%"/>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Distress Value (₹)</label>
+                <input class="form-control" id="rv-distress" type="number" placeholder="e.g. 2200000"/>
+              </div>
+              <div class="form-group">
+                <label>Remarks</label>
+                <input class="form-control" id="rv-remarks" placeholder="Optional remarks"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Upload Revaluation Report <span class="req">*</span></label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="rv-file" onchange="showFname('rv-file','rv-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="rv-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveReval()">Save Revaluation</button></div>
+        </div>
+        <div id="revalList"><div class="empty-state"><div class="empty-icon">📉</div><div class="empty-title">No revaluation done</div></div></div>
+      </div>
+
+      <!-- Auction Notice -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-blue">🔔</div><div class="section-title">Auction Notice</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Auction Advertisement Date <span class="req">*</span></label>
+                <input class="form-control" id="an-adv-date" type="date"/>
+              </div>
+              <div class="form-group">
+                <label>Auction Notice Date <span class="req">*</span></label>
+                <input class="form-control" id="an-notice-date" type="date"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Amount Mentioned in Notice (₹) <span class="req">*</span></label>
+              <input class="form-control" id="an-amount" type="number" placeholder="e.g. 2500000"/>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveAuctionNotice()">Send Sale Notice</button></div>
+        </div>
+        <div id="auctionNoticeList"><div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No auction notice sent</div></div></div>
+      </div>
+
+      <!-- Auction Details -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-green">🏷️</div><div class="section-title">Auction Details</div></div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Date of Auction <span class="req">*</span></label>
+                <input class="form-control" id="ad-date" type="date"/>
+              </div>
+              <div class="form-group">
+                <label>Time of Auction <span class="req">*</span></label>
+                <input class="form-control" id="ad-time" type="time"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Place of Auction <span class="req">*</span></label>
+              <input class="form-control" id="ad-place" placeholder="Address / venue"/>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Upset Amount (₹) <span class="req">*</span></label>
+                <input class="form-control" id="ad-upset" type="number" placeholder="Reserve price"/>
+              </div>
+              <div class="form-group">
+                <label>Anamat Amount (₹) <span class="req">*</span></label>
+                <input class="form-control" id="ad-anamat" type="number" placeholder="Earnest money"/>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Highest Bid Amount (₹)</label>
+                <input class="form-control" id="ad-bid" type="number" placeholder="Winning bid"/>
+              </div>
+              <div class="form-group">
+                <label>Purchaser Name</label>
+                <input class="form-control" id="ad-purchaser" placeholder="Winning bidder name"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Auction Publication (Upload)</label>
+              <div class="upload-field">
+                <input type="file" accept=".pdf,image/*" id="ad-file" onchange="showFname('ad-file','ad-fname')"/>
+                <div class="upload-label"><strong>Browse</strong> or drag PDF / Image</div>
+              </div>
+              <div class="upload-name" id="ad-fname"></div>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveAuctionDetails()">Save Auction Details</button></div>
+        </div>
+        <div id="auctionDetailList"><div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-title">No auction details recorded</div></div></div>
+      </div>
+
+      <!-- Settlement & Closure -->
+      <div class="section-card">
+        <div class="section-head"><div class="section-icon icon-purple">✅</div><div class="section-title">Settlement & Closure</div></div>
+        <div class="warn-hint">⚠ Saving this will mark the case as <strong>Closed</strong>.</div>
+        <div class="section-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Balance Amount Refunded to Borrower (₹) <span class="req">*</span></label>
+              <input class="form-control" id="sett-amount" type="number" placeholder="e.g. 120000"/>
+            </div>
+          </div>
+          <div class="save-row"><button class="btn btn-primary btn-sm" onclick="saveSettlement()">Record & Close Case</button></div>
+        </div>
+        <div id="settlementList"><div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">No settlement recorded</div></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ADD LOAN MODAL -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add SARFAESI Loan</div>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="form-grid form-grid-2">
+      <div class="form-group"><label>Borrower Name <span class="req">*</span></label><input class="form-control" id="al-name" placeholder="Full legal name"/></div>
+      <div class="form-group"><label>Loan ID <span class="req">*</span></label><input class="form-control" id="al-loanid" placeholder="e.g. LN-2024-001"/></div>
+      <div class="form-group"><label>Age</label><input class="form-control" id="al-age" type="number" placeholder="e.g. 42"/></div>
+      <div class="form-group"><label>Gender</label><select class="form-control" id="al-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label>Total Outstanding (₹) <span class="req">*</span></label><input class="form-control" id="al-outstanding" type="number" placeholder="e.g. 2500000"/></div>
+      <div class="form-group"><label>DPD (Days Past Due)</label><input class="form-control" id="al-dpd" type="number" placeholder="e.g. 120"/></div>
+      <div class="form-group"><label>Total EMIs Overdue</label><input class="form-control" id="al-emis" type="number" placeholder="e.g. 4"/></div>
+      <div class="form-group"><label>Collateral Value (₹)</label><input class="form-control" id="al-collateral" type="number" placeholder="e.g. 3000000"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addLoan()">Add Loan</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW CASE MODAL -->
+<div class="overlay" id="viewCaseModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Case Details</div><button class="modal-close" onclick="closeModal('viewCaseModal')">✕</button></div>
+    <div id="viewCaseContent"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('viewCaseModal')">Close</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────
+let loans = [
+  { id:1, name:'Rajesh Kumar Sharma', loanId:'LN-2024-001', outstanding:4250000, status:'Demand Sent', lastUpdated:'2026-03-20', age:48, gender:'Male', dpd:210, emis:7, collateral:5500000 },
+  { id:2, name:'Priya Mehta', loanId:'LN-2024-017', outstanding:1875000, status:'Initiated', lastUpdated:'2026-03-25', age:39, gender:'Female', dpd:140, emis:5, collateral:2200000 },
+  { id:3, name:'Suresh Nair & Co.', loanId:'LN-2023-089', outstanding:12400000, status:'Possession Completed', lastUpdated:'2026-03-10', age:55, gender:'Male', dpd:380, emis:13, collateral:18000000 },
+];
+let nextId = 4, currentLoan = null, caseData = {};
+
+function getCD(id) {
+  if (!caseData[id]) caseData[id] = { demandNotices:[], objections:[], comms:[], possNotices:[], possDetails:[], publications:[], affixations:[], revals:[], auctionNotices:[], auctionDetails:[], settlements:[], auditLog:[] };
+  return caseData[id];
+}
+function auditLog(loanId, action, prev, next) { getCD(loanId).auditLog.push({ userId:'RM-001', timestamp: new Date().toISOString(), action, prev, next }); }
+
+// ── HELPERS ───────────────────────────────────────────────────
+const sbClass = { 'Initiated':'badge-grey','Demand Sent':'badge-blue','Possession Completed':'badge-amber','Auctioned':'badge-purple','Closed':'badge-green' };
+const badge = s => `<span class="badge ${sbClass[s]||'badge-grey'}">${s}</span>`;
+const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
+const fmtD = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtDT = d => d ? new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const val = id => (document.getElementById(id)||{}).value?.trim()||'';
+const clr = (...ids) => ids.forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+const getFile = id => { const e=document.getElementById(id); return e?.files?.[0]?.name||null; };
+function showFname(inputId, labelId) { const f=getFile(inputId); document.getElementById(labelId).textContent = f ? '📎 '+f : ''; }
+
+// ── TABLE ─────────────────────────────────────────────────────
+function renderTable(data) {
+  const tb = document.getElementById('loanTableBody');
+  if (!data.length) { tb.innerHTML=`<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📂</div><div class="empty-title">No loans found</div></div></td></tr>`; return; }
+  tb.innerHTML = data.map(l=>`<tr onclick="openCase(${l.id})">
+    <td style="font-weight:500">${l.name}</td>
+    <td class="td-mono">${l.loanId}</td>
+    <td class="td-mono">${fmt(l.outstanding)}</td>
+    <td>${badge(l.status)}</td>
+    <td class="td-muted">${fmtD(l.lastUpdated)}</td>
+  </tr>`).join('');
+}
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  renderTable(loans.filter(l=>l.name.toLowerCase().includes(q)||l.loanId.toLowerCase().includes(q)));
+}
+renderTable(loans);
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function openCase(id) {
+  currentLoan = loans.find(l=>l.id===id);
+  document.getElementById('landingPage').style.display='none';
+  document.getElementById('casePage').classList.add('open');
+  renderProfile(); switchTab(0); renderAll();
+}
+function goBack() {
+  document.getElementById('casePage').classList.remove('open');
+  document.getElementById('landingPage').style.display='block';
+  renderTable(loans);
+}
+
+// ── PROFILE ───────────────────────────────────────────────────
+function renderProfile() {
+  const l=currentLoan;
+  document.getElementById('profileAvatar').textContent = l.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  document.getElementById('profileName').textContent = l.name;
+  document.getElementById('profileAge').textContent = l.age ? l.age+' yrs' : '—';
+  document.getElementById('profileGender').textContent = l.gender||'—';
+  document.getElementById('profileLoanId').textContent = l.loanId;
+  document.getElementById('profileBadge').innerHTML = badge(l.status);
+  document.getElementById('profileStatusSelect').value = l.status;
+  document.getElementById('ps-outstanding').textContent = fmt(l.outstanding);
+  document.getElementById('ps-dpd').textContent = l.dpd ? l.dpd+' days' : '—';
+  document.getElementById('ps-emis').textContent = l.emis||'—';
+  document.getElementById('ps-collateral').textContent = l.collateral ? fmt(l.collateral) : '—';
+}
+function changeStatus(v) {
+  const prev=currentLoan.status;
+  currentLoan.status=v; currentLoan.lastUpdated=new Date().toISOString().slice(0,10);
+  auditLog(currentLoan.id,'Status Change',prev,v);
+  renderProfile(); toast(`Status updated to <strong>${v}</strong>`,'green');
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(i) {
+  [0,1,2].forEach(j=>{
+    document.getElementById('tab'+j).classList.toggle('active',i===j);
+    document.getElementById('tabContent'+j).classList.toggle('active',i===j);
+  });
+}
+
+// ── MODALS ────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function openViewCase() {
+  const l=currentLoan;
+  document.getElementById('viewCaseContent').innerHTML=`<div class="info-grid">
+    <div class="info-item"><div class="info-label">Borrower</div><div class="info-value">${l.name}</div></div>
+    <div class="info-item"><div class="info-label">Loan ID</div><div class="info-value text-mono">${l.loanId}</div></div>
+    <div class="info-item"><div class="info-label">Age</div><div class="info-value">${l.age||'—'}</div></div>
+    <div class="info-item"><div class="info-label">Gender</div><div class="info-value">${l.gender||'—'}</div></div>
+    <div class="info-item"><div class="info-label">Total Outstanding</div><div class="info-value">${fmt(l.outstanding)}</div></div>
+    <div class="info-item"><div class="info-label">DPD</div><div class="info-value text-red">${l.dpd?l.dpd+' days':'—'}</div></div>
+    <div class="info-item"><div class="info-label">EMIs Overdue</div><div class="info-value">${l.emis||'—'}</div></div>
+    <div class="info-item"><div class="info-label">Collateral Value</div><div class="info-value">${l.collateral?fmt(l.collateral):'—'}</div></div>
+    <div class="info-item"><div class="info-label">Status</div><div class="info-value">${badge(l.status)}</div></div>
+    <div class="info-item"><div class="info-label">Last Updated</div><div class="info-value">${fmtD(l.lastUpdated)}</div></div>
+  </div>`;
+  openModal('viewCaseModal');
+}
+
+// ── ADD LOAN ──────────────────────────────────────────────────
+function addLoan() {
+  const name=val('al-name'), loanId=val('al-loanid'), outstanding=val('al-outstanding');
+  if (!name||!loanId||!outstanding) { toast('Please fill all required fields','blue'); return; }
+  loans.push({id:nextId++,name,loanId,outstanding:parseFloat(outstanding),status:'Initiated',lastUpdated:new Date().toISOString().slice(0,10),age:val('al-age')||null,gender:val('al-gender')||null,dpd:val('al-dpd')||null,emis:val('al-emis')||null,collateral:val('al-collateral')||null});
+  clr('al-name','al-loanid','al-outstanding','al-age','al-gender','al-dpd','al-emis','al-collateral');
+  closeModal('addModal'); renderTable(loans);
+  toast('Loan added — status set to <strong>Initiated</strong>','green');
+}
+
+// ── OBJECTION TOGGLE ──────────────────────────────────────────
+function toggleObjReason() { document.getElementById('obj-reason-group').style.display = val('obj-outcome')==='Reject'?'flex':'none'; }
+
+// ── DEMAND NOTICE ─────────────────────────────────────────────
+function saveDemandNotice() {
+  const ch=[...document.querySelectorAll('input[name="dn-ch"]:checked')].map(c=>c.value);
+  const amount=val('dn-amount');
+  if (!ch.length||!amount) { toast('Select at least one channel and enter demand amount','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={channels:ch,amount:parseFloat(amount),ts:val('dn-ts')||new Date().toISOString(),createdAt:new Date().toISOString()};
+  d.demandNotices.push(entry); auditLog(currentLoan.id,'Demand Notice Sent',null,entry);
+  document.querySelectorAll('input[name="dn-ch"]').forEach(c=>c.checked=false);
+  clr('dn-amount','dn-ts'); renderDemandNotices(); toast('Demand notice sent via '+ch.join(', '),'green');
+}
+function renderDemandNotices() {
+  const d=getCD(currentLoan.id), el=document.getElementById('demandNoticeList');
+  if (!d.demandNotices.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No notices sent yet</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.demandNotices.map(n=>`<div class="log-entry"><div class="log-main"><div class="log-title">Demand Notice — ${fmt(n.amount)}</div><div class="log-meta">Via: ${n.channels.join(', ')} · ${fmtDT(n.ts)}</div></div><span class="badge badge-blue">Sent</span></div>`).join('')}</div>`;
+}
+
+// ── OBJECTION ─────────────────────────────────────────────────
+function saveObjection() {
+  const text=val('obj-text'), date=val('obj-date'), outcome=val('obj-outcome');
+  if (!text||!date||!outcome) { toast('Fill objection, date, and outcome','blue'); return; }
+  if (outcome==='Reject'&&!val('obj-reason')) { toast('Reason is mandatory when rejecting','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={text,date,outcome,reason:val('obj-reason'),fileName:getFile('obj-file'),createdAt:new Date().toISOString()};
+  d.objections.push(entry); auditLog(currentLoan.id,'Objection Recorded',null,entry);
+  clr('obj-text','obj-date','obj-outcome','obj-reason');
+  document.getElementById('obj-reason-group').style.display='none';
+  document.getElementById('obj-fname').textContent='';
+  renderObjections(); toast('Objection recorded','green');
+}
+function renderObjections() {
+  const d=getCD(currentLoan.id), el=document.getElementById('objectionList');
+  if (!d.objections.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No objections recorded</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.objections.map(o=>`<div class="log-entry"><div class="log-main"><div class="log-title">${o.text.slice(0,65)}${o.text.length>65?'…':''}</div><div class="log-meta">${fmtD(o.date)} ${o.fileName?'· 📎 '+o.fileName:''}</div>${o.outcome==='Reject'?`<div class="log-sub text-red">Rejected: ${o.reason}</div>`:''}</div><span class="badge ${o.outcome==='Accept'?'badge-green':'badge-red'}">${o.outcome}</span></div>`).join('')}</div>`;
+}
+
+// ── COMMUNICATION ─────────────────────────────────────────────
+function saveComm() {
+  const date=val('comm-date'), reason=val('comm-reason'), conveyDate=val('comm-convey-date');
+  if (!date||!reason||!conveyDate) { toast('All fields are required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={date,reason,conveyDate,createdAt:new Date().toISOString()};
+  d.comms.push(entry); auditLog(currentLoan.id,'Communication Logged',null,entry);
+  clr('comm-date','comm-reason','comm-convey-date'); renderComms(); toast('Communication logged','green');
+}
+function renderComms() {
+  const d=getCD(currentLoan.id), el=document.getElementById('commList');
+  if (!d.comms.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-title">No communications logged</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.comms.map(c=>`<div class="log-entry"><div class="log-main"><div class="log-title">${c.reason.slice(0,75)}${c.reason.length>75?'…':''}</div><div class="log-meta">Action: ${fmtD(c.date)} · Conveyed: ${fmtD(c.conveyDate)}</div></div></div>`).join('')}</div>`;
+}
+
+// ── POSSESSION NOTICE ─────────────────────────────────────────
+function savePossNotice() {
+  const ch=[...document.querySelectorAll('input[name="pn-ch"]:checked')].map(c=>c.value);
+  if (!ch.length) { toast('Select at least one channel','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={channels:ch,ts:val('pn-ts')||new Date().toISOString(),createdAt:new Date().toISOString()};
+  d.possNotices.push(entry); auditLog(currentLoan.id,'Possession Notice Sent',null,entry);
+  document.querySelectorAll('input[name="pn-ch"]').forEach(c=>c.checked=false);
+  clr('pn-ts'); renderPossNotices(); toast('Possession notice sent via '+ch.join(', '),'green');
+}
+function renderPossNotices() {
+  const d=getCD(currentLoan.id), el=document.getElementById('possNoticeList');
+  if (!d.possNotices.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No possession notices sent</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.possNotices.map(n=>`<div class="log-entry"><div class="log-main"><div class="log-title">Possession Notice</div><div class="log-meta">Via: ${n.channels.join(', ')} · ${fmtDT(n.ts)}</div></div><span class="badge badge-blue">Sent</span></div>`).join('')}</div>`;
+}
+
+// ── POSSESSION DETAILS ────────────────────────────────────────
+function savePossDetails() {
+  const noticeDate=val('pd-notice-date'), date=val('pd-date');
+  if (!noticeDate||!date) { toast('Notice date and possession date are required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={noticeDate,date,panchanama:val('pd-panch'),fileName:getFile('pd-file'),createdAt:new Date().toISOString()};
+  d.possDetails.push(entry); auditLog(currentLoan.id,'Possession Details Added',null,entry);
+  clr('pd-notice-date','pd-date','pd-panch'); document.getElementById('pd-fname').textContent='';
+  renderPossDetails(); toast('Possession details saved','green');
+}
+function renderPossDetails() {
+  const d=getCD(currentLoan.id), el=document.getElementById('possDetailList');
+  if (!d.possDetails.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">🗂️</div><div class="empty-title">No possession details</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.possDetails.map(p=>`<div class="log-entry"><div class="log-main"><div class="log-title">Possession — ${fmtD(p.date)}</div><div class="log-meta">Notice: ${fmtD(p.noticeDate)} ${p.fileName?'· 📎 '+p.fileName:''}</div>${p.panchanama?`<div class="log-sub">${p.panchanama.slice(0,55)}…</div>`:''}</div><span class="badge badge-amber">Possession</span></div>`).join('')}</div>`;
+}
+
+// ── PUBLICATION ───────────────────────────────────────────────
+function savePublication() {
+  const date=val('pub-date'), paper=val('pub-paper'), lang=val('pub-lang'), postDate=val('pub-post-date');
+  if (!date||!paper||!lang||!postDate) { toast('All required fields must be filled','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={date,paper,lang,postDate,fileName:getFile('pub-file'),createdAt:new Date().toISOString()};
+  d.publications.push(entry); auditLog(currentLoan.id,'Publication Added',null,entry);
+  clr('pub-date','pub-paper','pub-lang','pub-post-date'); document.getElementById('pub-fname').textContent='';
+  renderPublications(); toast('Publication details saved','green');
+}
+function renderPublications() {
+  const d=getCD(currentLoan.id), el=document.getElementById('publicationList');
+  if (!d.publications.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">🗞️</div><div class="empty-title">No publication details</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.publications.map(p=>`<div class="log-entry"><div class="log-main"><div class="log-title">${p.paper} (${p.lang})</div><div class="log-meta">Published: ${fmtD(p.date)} · Post-possession: ${fmtD(p.postDate)} ${p.fileName?'· 📎 '+p.fileName:''}</div></div><span class="badge badge-green">Published</span></div>`).join('')}</div>`;
+}
+
+// ── AFFIXATION ────────────────────────────────────────────────
+function saveAffix() {
+  const fname=getFile('affix-file');
+  if (!fname) { toast('Please upload affixation proof','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={fileName:fname,createdAt:new Date().toISOString()};
+  d.affixations.push(entry); auditLog(currentLoan.id,'Affixation Proof Uploaded',null,entry);
+  document.getElementById('affix-fname').textContent='';
+  renderAffixations(); toast('Affixation proof uploaded','green');
+}
+function renderAffixations() {
+  const d=getCD(currentLoan.id), el=document.getElementById('affixList');
+  if (!d.affixations.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔖</div><div class="empty-title">No affixation proof uploaded</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.affixations.map(a=>`<div class="log-entry"><div class="log-main"><div class="log-title">📎 ${a.fileName}</div><div class="log-meta">Uploaded: ${fmtDT(a.createdAt)}</div></div><span class="badge badge-purple">Affixed</span></div>`).join('')}</div>`;
+}
+
+// ── REVALUATION ───────────────────────────────────────────────
+function saveReval() {
+  const by=val('rv-by'), date=val('rv-date'), amount=val('rv-amount');
+  if (!by||!date||!amount) { toast('Revaluation By, Date, and Amount are required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={by,date,amount:parseFloat(amount),dep:val('rv-dep'),distress:val('rv-distress'),remarks:val('rv-remarks'),fileName:getFile('rv-file'),createdAt:new Date().toISOString()};
+  d.revals.push(entry); auditLog(currentLoan.id,'Revaluation Added',null,entry);
+  clr('rv-by','rv-date','rv-amount','rv-dep','rv-distress','rv-remarks'); document.getElementById('rv-fname').textContent='';
+  renderRevals(); toast('Revaluation saved','green');
+}
+function renderRevals() {
+  const d=getCD(currentLoan.id), el=document.getElementById('revalList');
+  if (!d.revals.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📉</div><div class="empty-title">No revaluation done</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.revals.map(r=>`<div class="log-entry"><div class="log-main"><div class="log-title">${fmt(r.amount)} — by ${r.by}</div><div class="log-meta">${fmtD(r.date)} ${r.dep?'· '+r.dep:''} ${r.distress?'· Distress: '+fmt(r.distress):''} ${r.fileName?'· 📎 '+r.fileName:''}</div>${r.remarks?`<div class="log-sub">${r.remarks}</div>`:''}</div><span class="badge badge-amber">Revalued</span></div>`).join('')}</div>`;
+}
+
+// ── AUCTION NOTICE ────────────────────────────────────────────
+function saveAuctionNotice() {
+  const advDate=val('an-adv-date'), noticeDate=val('an-notice-date'), amount=val('an-amount');
+  if (!advDate||!noticeDate||!amount) { toast('All fields are required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={advDate,noticeDate,amount:parseFloat(amount),createdAt:new Date().toISOString()};
+  d.auctionNotices.push(entry); auditLog(currentLoan.id,'Auction Notice Sent',null,entry);
+  clr('an-adv-date','an-notice-date','an-amount'); renderAuctionNotices(); toast('Sale notice sent','green');
+}
+function renderAuctionNotices() {
+  const d=getCD(currentLoan.id), el=document.getElementById('auctionNoticeList');
+  if (!d.auctionNotices.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No auction notice sent</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.auctionNotices.map(n=>`<div class="log-entry"><div class="log-main"><div class="log-title">Sale Notice — ${fmt(n.amount)}</div><div class="log-meta">Adv: ${fmtD(n.advDate)} · Notice: ${fmtD(n.noticeDate)}</div></div><span class="badge badge-blue">Sent</span></div>`).join('')}</div>`;
+}
+
+// ── AUCTION DETAILS ───────────────────────────────────────────
+function saveAuctionDetails() {
+  const date=val('ad-date'), place=val('ad-place'), upset=val('ad-upset'), anamat=val('ad-anamat');
+  if (!date||!place||!upset||!anamat) { toast('Date, Place, Upset and Anamat amounts are required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={date,time:val('ad-time'),place,upset:parseFloat(upset),anamat:parseFloat(anamat),bid:val('ad-bid'),purchaser:val('ad-purchaser'),fileName:getFile('ad-file'),createdAt:new Date().toISOString()};
+  d.auctionDetails.push(entry); auditLog(currentLoan.id,'Auction Details Added',null,entry);
+  clr('ad-date','ad-time','ad-place','ad-upset','ad-anamat','ad-bid','ad-purchaser'); document.getElementById('ad-fname').textContent='';
+  renderAuctionDetails(); toast('Auction details saved','green');
+}
+function renderAuctionDetails() {
+  const d=getCD(currentLoan.id), el=document.getElementById('auctionDetailList');
+  if (!d.auctionDetails.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-title">No auction details recorded</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.auctionDetails.map(a=>`<div class="log-entry"><div class="log-main"><div class="log-title">${fmtD(a.date)}${a.time?' at '+a.time:''} — ${a.place}</div><div class="log-meta">Upset: ${fmt(a.upset)} · Anamat: ${fmt(a.anamat)} ${a.bid?'· Bid: '+fmt(a.bid):''} ${a.purchaser?'· '+a.purchaser:''}</div></div><span class="badge badge-purple">Auctioned</span></div>`).join('')}</div>`;
+}
+
+// ── SETTLEMENT ────────────────────────────────────────────────
+function saveSettlement() {
+  const amount=val('sett-amount');
+  if (!amount) { toast('Refund amount is required','blue'); return; }
+  const d=getCD(currentLoan.id);
+  const entry={amount:parseFloat(amount),createdAt:new Date().toISOString()};
+  d.settlements.push(entry); auditLog(currentLoan.id,'Settlement & Case Closed',currentLoan.status,'Closed');
+  currentLoan.status='Closed'; currentLoan.lastUpdated=new Date().toISOString().slice(0,10);
+  clr('sett-amount'); renderProfile(); renderSettlements();
+  toast('Case marked as <strong>Closed</strong>','green');
+}
+function renderSettlements() {
+  const d=getCD(currentLoan.id), el=document.getElementById('settlementList');
+  if (!d.settlements.length) { el.innerHTML=`<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">No settlement recorded</div></div>`; return; }
+  el.innerHTML=`<div class="log-list">${d.settlements.map(s=>`<div class="log-entry"><div class="log-main"><div class="log-title">Balance Refunded: ${fmt(s.amount)}</div><div class="log-meta">${fmtDT(s.createdAt)}</div></div><span class="badge badge-green">Closed</span></div>`).join('')}</div>`;
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────
+function renderAll() {
+  renderDemandNotices(); renderObjections(); renderComms();
+  renderPossNotices(); renderPossDetails(); renderPublications(); renderAffixations();
+  renderRevals(); renderAuctionNotices(); renderAuctionDetails(); renderSettlements();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function toast(msg, type='green') {
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span class="toast-dot"></span><span>${msg}</span>`;
+  wrap.appendChild(t); setTimeout(()=>t.remove(),3000);
+}
+</script>
+</body>
+</html>
